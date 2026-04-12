@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyLine Editor — CS 555 HCI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header>
+  <div class="logo">poly<span>edit</span> <span style="color:var(--text3);font-size:11px;">CS555 HCI</span></div>
+  <div class="toolbar">
+    <button class="btn active" id="btn-begin" onclick="setMode('begin')" title="Begin new polyline">
+      ✏ Begin <kbd>B</kbd>
+    </button>
+    <button class="btn" id="btn-move" onclick="setMode('move')" title="Move a vertex">
+      ↔ Move <kbd>M</kbd>
+    </button>
+    <button class="btn danger" id="btn-delete" onclick="setMode('delete')" title="Delete a vertex">
+      ✕ Delete <kbd>D</kbd>
+    </button>
+    <div class="sep"></div>
+    <button class="btn" onclick="insertPoint()" title="Insert point on segment">
+      ⊕ Insert <kbd>I</kbd>
+    </button>
+    <button class="btn" onclick="refreshCanvas()" title="Redraw all polylines">
+      ⟳ Refresh <kbd>R</kbd>
+    </button>
+    <button class="btn success" onclick="saveFile()" title="Save to JSON file">
+      ↓ Save <kbd>S</kbd>
+    </button>
+    <button class="btn" onclick="loadFile()" title="Load JSON file">
+      ↑ Load <kbd>L</kbd>
+    </button>
+    <div class="sep"></div>
+    <button class="btn danger" onclick="clearAll()">⊘ Clear all</button>
+    <button class="btn" onclick="showHelp()">? Help</button>
+  </div>
+</header>
+
+<!-- ─── Main ─── -->
+<div class="main">
+
+  <!-- Canvas -->
+  <div class="canvas-wrap" id="canvas-wrap">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <!-- Side panel -->
+  <div class="panel">
+    <div class="panel-title">Polylines (max 100)</div>
+
+    <!-- Stroke color -->
+    <div class="panel-section">
+      <div class="panel-label">Stroke color</div>
+      <div class="color-row" id="color-row"></div>
+    </div>
+
+    <!-- Stroke width -->
+    <div class="panel-section">
+      <div class="panel-label">Stroke width</div>
+      <div class="range-row">
+        <input type="range" id="stroke-width" min="1" max="8" value="2" oninput="updateStrokeWidth(this.value)">
+        <span class="range-val" id="sw-val">2</span>
+      </div>
+    </div>
+
+    <!-- Vertex snap -->
+    <div class="panel-section">
+      <div class="panel-label">Snap radius</div>
+      <div class="range-row">
+        <input type="range" id="snap-radius" min="4" max="30" value="12" oninput="snapRadius=+this.value;document.getElementById('sr-val').textContent=this.value">
+        <span class="range-val" id="sr-val">12</span>
+      </div>
+    </div>
+
+    <!-- Polyline list -->
+    <div class="panel-title" style="border-top:1px solid var(--border)">Objects</div>
+    <div class="polyline-list" id="poly-list"></div>
+  </div>
+</div>
+
+<!-- ─── Status bar ─── -->
+<div class="statusbar">
+  <div class="status-item"><div class="status-dot"></div> <span id="status-mode" class="status-mode">BEGIN</span></div>
+  <div class="status-item">Polylines: <span id="status-polys">0</span></div>
+  <div class="status-item">Vertices: <span id="status-verts">0</span></div>
+  <div class="status-item">Active: <span id="status-active">none</span></div>
+  <div class="status-item" id="status-coords" style="margin-left:auto">x:— y:—</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Help modal -->
+<div class="modal-overlay" id="help-modal" onclick="hideHelp()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>// keyboard shortcuts & usage</h2>
+    <pre style="font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.8">
+B — Begin new polyline (click to add points)
+      Double-click or press Enter to finish
+M — Move mode: click near a vertex, then
+      click again to place it
+D — Delete mode: click near a vertex to delete it
+I — Insert: click near a segment midpoint
+R — Refresh (redraw all)
+S — Save polylines to JSON file
+L — Load polylines from JSON file
+Esc — Finish current polyline / cancel action
+Del — Delete selected polyline entirely</pre>
+    <div class="modal-btns">
+      <button class="btn" onclick="hideHelp()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file input for load -->
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="onFileLoad(event)">
+<script src="script.js"></script>
+</body>
+</html>
